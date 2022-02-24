@@ -31,6 +31,11 @@ Install corepack manually using npm
 npm i -g corepack
 ```
 
+Check that installation worked with
+```bash
+yarn -v
+```
+
 ### Install node
 If you don't have node installed on your system, download and install it first then perform the first step above.
 
