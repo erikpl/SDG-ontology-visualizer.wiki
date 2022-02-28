@@ -124,14 +124,55 @@ In `index.ts`, **endpoints are assigned** to each corresponding file in the dire
 
 
 
-
+```
     │   └── middleware
+```
+
+`onError.ts` contains functions for handling different types of **errors** related to GraphDB connection, as well as default error handling behavior. The default `onError()` function is called when an error is caught in the routing functions. If the error in question is a GraphDB error, determined using the `isGraphDBError()` function, then `resolveGraphDBErrorMessage()` is called.
+
+`verifyAdminTokens.ts` contains a single, default function which is used to check if the admin token exists, has the right format and is valid. It uses the `verifyAdminToken()` function from `auth` to check the latter. It is called from the routing function when the user attempts to perform an operation which requires admin privileges.
+
+`verifyDatabaseAccess.ts` contains a single, default function which is used to check if the server is currently connected to the database. It's essentially a thin wrapper over the `getLoginStatus()` function from `database`. It is called whenever a user attempts to interact with the database, which is almost every function.
+
+`verifyToken.ts` is similar to `verifyAdminToken`, with the exception that it does not check for admin privileges. See `verifyAdminToken` for more information. 
+
 
     ├── tests
 
     │   └── gdcData
 
+```
     ├── types
+```
+
+`routerTypes.ts` contains custom types for extending `Express.Request` and `Express.Response`. In order to create useful extensions, it uses the following custom types:
+- `RegexQueryParams`
+  - `search?`: string (optional)
+  - `limit?`: number (optional)
+- `ClassIdParams`
+  - `classId`: string
+- `DataSeriesParams`
+  - `kpiNumber`: string
+
+These parameter types are then used to create the following custom `Request` types:
+- `EmptyRequest`, which is just a standard `Request`
+- `AnyRequest`, a very permissive request type that is used for middleware to handle any kind of request
+- `RegexRequest`, a request which has `RegexQueryParams` as its last array element
+- `ClassIdRequest`, a request which only contains `ClassIdParams`
+- `DataSeriesRequest`, a request which only contains `DataSeriesParams` (a KPI number)
+- `DataPointRequest`, a request which only contains a `DataPoint` (from ontologyTypes)
+
+and the following custom `Response` types:
+- `EmptyResponse`, which is just a standard `Response`
+- `AnyResponse`, a very permissive response type that is used for middleware to handle any kind of response
+- `NodeArrayResponse`, a response which contains an Array of Nodes (from ontologyTypes). It represents a list of nodes from the database.
+- `OntologyArrayResponse`, a response which contains an Array of Ontologies (from ontologyTypes). It represents a list of ontologies from the database.
+- `SingleOntologyResponse`, a response which contains a single Ontology
+- `AnnotationResponse`, a response which contains a single Annotation (from ontologyTypes)
+- `SetResponse`, a response which contains a single string
+
+
+
 
     │   └── innotrade__enapso-graphdb-client
 
