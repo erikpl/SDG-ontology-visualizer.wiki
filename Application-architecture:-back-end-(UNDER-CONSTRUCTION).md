@@ -144,36 +144,171 @@ In `index.ts`, **endpoints are assigned** to each corresponding file in the dire
 ```
     ├── types
 ```
+**_TODO: More about usage and value constraints_**
 
-`routerTypes.ts` contains custom types for extending `Express.Request` and `Express.Response`. In order to create useful extensions, it uses the following custom types:
-- `RegexQueryParams`
-  - `search?`: string (optional)
-  - `limit?`: number (optional)
+`errorTypes.ts` contains a single type definition, `ApiError`, which extends the default `Error` type with a single field: `statusCode`, a number corresponding to the relevant HTTP status code. 
+
+`ontologyTypes.ts` contains type interfaces and type definitions for object representations of different ontology concepts and entities, such as `Node`, `SubGoal` and `Record`. The following **interfaces** are defined:
+
+- `Edge` (extends `OntologyEntity`)
+  - `correlation`: number (from -3 to 3)
+
+- `Node` (extends `OntologyEntity`)
+  - `type`: string
+  - `correlation`: number (from -3 to 3)
+
+- `OntologyEntity`
+  - `prefix`: Prefix (from `enapso-graphdb-client`)
+  - `id`: string
+  - `name`: string
+
+- `SubGoal` (extends `Node`)
+  - `description`: string
+
+
+and the following types:
+
+- `Annotation`
+  - `label`: string
+  - `description`: string
+  - `moreInformation`: string (optional)
+
+- `DataPoint`
+  - `indicatorId`: string
+  - `indicatorName`: string
+  - `year`: number
+  - `municipality`: string
+  - `data`: string or number
+  - `isDummy`: boolean
+  - `dataSeries?: string
+
+- `Ontology` (all fields are **optional**)
+  - `Subject`: Node 
+  - `Object`: Node 
+  - `Predicate`: Edge 
+
+- `Record` (all fields are **optional**)
+  - `Subject`: Node
+  - `SubjectLabel`: string
+  - `Object`: string
+  - `ObjectLabel`: string 
+  - `TypeLabel`: string
+  - `Predicate`: string
+  - `High`: string
+  - `Moderate`: string
+  - `Low`: string
+
+`routerTypes.ts` contains custom types for extending `Express.Request` and `Express.Response`. In order to create useful extensions, it uses the following custom types:@
 - `ClassIdParams`
   - `classId`: string
 - `DataSeriesParams`
   - `kpiNumber`: string
+- `RegexQueryParams`
+  - `search?`: string (optional)
+  - `limit?`: number (optional)
+
+
 
 These parameter types are then used to create the following custom `Request` types:
-- `EmptyRequest`, which is just a standard `Request`
 - `AnyRequest`, a very permissive request type that is used for middleware to handle any kind of request
-- `RegexRequest`, a request which has `RegexQueryParams` as its last array element
 - `ClassIdRequest`, a request which only contains `ClassIdParams`
-- `DataSeriesRequest`, a request which only contains `DataSeriesParams` (a KPI number)
 - `DataPointRequest`, a request which only contains a `DataPoint` (from ontologyTypes)
+- `DataSeriesRequest`, a request which only contains `DataSeriesParams` (a KPI number)
+- `EmptyRequest`, which is just a standard `Request`
+- `RegexRequest`, a request which has `RegexQueryParams` as its last array element
+
 
 and the following custom `Response` types:
-- `EmptyResponse`, which is just a standard `Response`
+- `AnnotationResponse`, a response which contains a single Annotation (from ontologyTypes)
 - `AnyResponse`, a very permissive response type that is used for middleware to handle any kind of response
+- `EmptyResponse`, which is just a standard `Response`
 - `NodeArrayResponse`, a response which contains an Array of Nodes (from ontologyTypes). It represents a list of nodes from the database.
 - `OntologyArrayResponse`, a response which contains an Array of Ontologies (from ontologyTypes). It represents a list of ontologies from the database.
-- `SingleOntologyResponse`, a response which contains a single Ontology
-- `AnnotationResponse`, a response which contains a single Annotation (from ontologyTypes)
 - `SetResponse`, a response which contains a single string
+- `SingleOntologyResponse`, a response which contains a single Ontology
 
 
+**_TODO: `gdcTypes.ts`_**
 
 
+`userTypes.ts` contains two simple type definitions: `hashEntry`, which only contains a `hash` (string), and `Role`, which only contains a `role` (string). 
+
+```
     │   └── innotrade__enapso-graphdb-client
+```
+
+`index.d.ts` contains definitions of types and interfaces related to interacting with the `enapso-graphdb-client`. The following **interfaces** are defined:
+
+- `EnapsoGraphDBClientType`:
+  - `Endpoint`: (aOptions: EndpointOptions) => void
+  - `transformBindingsToResultSet`: (aBindings: any, aOptions: TransformBindingsOptions) => ResultSet
+  - `parsePrefixes`: (sparql: string) => Prefix[]
+  - `FORMAT_JSON`: Format
+  - `FORMAT_JSON_LD`: Format
+  - `FORMAT_RDF_XML`: Format
+  - `FORMAT_N3`: Format
+  - `FORMAT_N_TRIPLES`: Format
+  - `FORMAT_N_QUADS`: Format
+  - `FORMAT_TURTLE`: Format
+  - `FORMAT_TRIX`: Format
+  - `FORMAT_TRIG`: Format
+  - `FORMAT_BINARY_PDF`: Format
+  - `PREFIX_OWL`: Prefix
+  - `PREFIX_RDF`: Prefix
+  - `PREFIX_RDFS`: Prefix
+  - `PREFIX_SESAME`: Prefix
+  - `PREFIX_XSD`: Prefix
+  - `PREFIX_FN`: Prefix
+  - `PREFIX_SFN`: Prefix
+  - `PREFIX_PROTONS`: Prefix
+  - `PREFIX_ENTEST`: Prefix
+  - `PREFIX_ONTOFN`: Prefix
+  - `PREFIX_SPIF`: Prefix
+  - `PREFIX_APROPF`: Prefix
+  - `PREFIX_ALIST`: Prefix
+
+- `Format`
+  - `name`: string
+  - `type`: string
+  - `extension`: string
+
+- `Prefix`
+  - `prefix`: string
+  - `iri`: string
+
+- `ResultSet`
+  - `total`: number
+  - `success`: boolean
+  - `records`: any[]
+
+and the following **types**:
+
+- `EndpointOptions`
+  - `baseURL`: string
+  - `repository`: string
+  - `prefixes`: Prefix[]
+  - `queryPath`: string (optional)
+  - `updatePath`: string (optional)
+  - `queryURL`: string (optional)
+  - `updateURL`: string (optional)
+  - `defaultContext`: string (optional)
+  - `transform`: string (optional)
+
+- `GraphDBError`
+  - `statusCode`: number
+  - `message`: string
+  - `success`: boolean
+
+.- `LoginResponse`
+  - `statusCode`: number
+  - `message`: string
+  - `success`: boolean
+
+⚠️ `GraphDBError` and `LoginResponse` are identical. Consider "merging" them ⚠️
+
+- `TransformBindingOptions`
+  - `dropPrefixes`: boolean
+
+
 
     └── utils
