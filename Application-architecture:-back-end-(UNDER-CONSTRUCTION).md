@@ -62,6 +62,9 @@ It also contains the `config.ts` file, which configures `dotenv`, sets the `PORT
 - `isNotLoopOntology = (ontology: Ontology): boolean` returns `true` if the `Subject` and `Object` fields are **not** equal.
 - `isNotNull = <T>(obj: T): boolean` checks if the object is not `null` (duh) **and** if it's not `undefined`.
 
+
+`router.ts` contains a single function, `verifyRequestQueryParams = (...args: Array<string | number | undefined>)`, which throws an `ApiError` if any of the arguments are `undefined` or `NaN`.
+
 ```
     ├── database
 ```
