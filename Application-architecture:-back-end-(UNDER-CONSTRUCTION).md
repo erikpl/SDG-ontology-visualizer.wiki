@@ -31,9 +31,36 @@ The main item of interest in the `src` directory is the `index.ts`, which serves
 
 It also contains the `config.ts` file, which configures `dotenv`, sets the `PORT` constant and sets constants related to `GraphDB` usage.
 
+```
     ├── auth
+```
 
+/* IGNORING THIS ONE (for now at least) */
+
+
+```
     ├── common
+```
+
+`database.ts` contains a collection of **database utility functions** which are used by the functions in both `database/queries` and `database`. These functions are:
+
+- `getCorrelationIndexFromRecord(record): number` returns a number between 0 and 3 based on the set correlation attribute. It checks for High first, and returns 3 if this attribute is present. Then it proceeds to check for Moderate, returning 2, and Low, returning 1. If none of these are present, 0 is returned.
+  - ⚠️ Note that the scale (1-3) is different than the -3 to 3 scale used in `Edge` ⚠️
+- `parseNameFromClassId(string): Prefix|null` takes a class ID and attempts to extract a name from it using a regex constant. A `Prefix` is returned if the match succeeds, `null` otherwise.
+- `parsePrefixFromClassId(string): Prefix|null` takes a class ID and attempts to extract a prefix and IRI from it using two regex constants. A `Prefix` is returned if both of these can be extracted, `null` otherwise.
+- `mapIdToOntologyEntity(string): OntologyEntity|null` uses `parseNameFromClassId` and `parsePrefixFromClassId` to return an `OntologyEntity` consisting of `prefix`, `name` and the class ID. `null` is returned if the underlying calls do not succeed.
+- `mapIdToNode(id: string, correlation?: number, type?: string): Node | null` is an extension of `mapIdToOntologyEntity`, which returns a `Node` with `type` (default: `'undefined'`) and `correlation` (default: `0`), in addition to the `OntologyEntity` fields. 
+- `mapIdToEdge = (id: string): Edge | null` returns an `Edge` based on a supplied class ID, and `null` if the underlying matching calls do not succeed. The function calls `mapIdOntoOntologyEntity` and sets `correlation` based on the included "correlation marker" in `name`, defaulting to `0`. The scale goes from -3 (=`HøyT`) to 3 (=`HøyK`).
+- `mapRecordToOntology = (record: Record): Ontology` returns an `Ontology` given a `Record`. It sets `Subject` using `mapIdToNode(record.Subject)`, if possible, and `Object` using `mapIdToNode(Record.Object)`, if possible. Both values default to `null`. Finally, `Predicate` is set using `MapIdToEdge(Record.Predicate)`.
+  - ⚠️ **Understanding** this function seems to be **essential** to understand how the core of the program operates ⚠️
+- `mapRecordToObject = (record: Record): Node | null` returns a `Node` given a `Record`. In order to do this, `correlationIndex` is extracted from the `Record`, and then the `Object` is constructed using `Record.Object` and `correlationIndex`. It defaults to `null`.
+- `mapRecordToSubject = (record: Record): Node | null` extracts the `Subject` from a `Record`, defaulting to `null`.
+- `parseOntologyEntityToQuery = (entity: OntologyEntity): string` creates a string representation of an `OntologyEntity`.
+- `parsePrefixesToQuery = (...prefixes: Prefix[]): string` creates a string representation of list of `Prefix`-es. 
+- `addEntityToNullFields = (ontology: Ontology, entity: Node): Ontology` returns a new `Ontology` where the `Subject` and `Object` are replaced by `entity` if they are null, while the `Predicate` field remains untouched. 
+- `filterDuplicatePredicates = (ontology: Ontology, _: number, others: Array<Ontology>,): boolean` checks if any of the `Ontology` in `others` contain equal `Subject` and `Object`, but a different `Predicate`, returning `true` if this is the case, **or** if the Predicate has a valid `correlation` value, also returning `true` in this case. 
+- `isNotLoopOntology = (ontology: Ontology): boolean` returns `true` if the `Subject` and `Object` fields are **not** equal.
+- `isNotNull = <T>(obj: T): boolean` checks if the object is not `null` (duh) **and** if it's not `undefined`.
 
 ```
     ├── database
