@@ -8,7 +8,7 @@ The data is put into a JSON file:
         "languages": [{
             "id": "string", // NOTICE.EXPRESSION.URI.IDENTIFIER
             "language": "string", // NOTICE.EXPRESSION.EXPRESSION_USES_LANGUAGE.IDENTIFIER
-            "title": "string, // NOTICE.EXPRESSION.EXPRESSION_TITLE.VALUE
+            "title": "string", // NOTICE.EXPRESSION.EXPRESSION_TITLE.VALUE
             "formats": [{
                 "id": "string", // NOTICE.EXPRESSION.EXPRESSION_MANIFESTED_BY_MANIFESTATION.URI.IDENTIFIER -> NOTICE.MANIFESTATION.URI.IDENTIFIER
                 "type": "string", // NOTICE.MANIFESTATION.MANIFESTATION_TYPE.VALUE 
