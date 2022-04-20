@@ -17,3 +17,4 @@ The current solution still has some limitations, minor bugs and room for potenti
 
  - Filters for the documents in `DocumentList.tsx`, such as separating legislative acts from preparatory documents, and active documents from inactive ones (though the current database data only consists of active documents). 
  - The edges in the graph in `Graph.tsx` should be colored, or be distinguished in some way, based on the strength of the correlation between the entities. As it is now, it is hard to immediately see what kind of relationships the graph represents, though, colors and such may make it even more confusing. Either way, something should be done here. 
+ - The translations are saved locally, as the number og languages grows, the larger translations (such as the descriptions of SDGs and the target texts) should be fetched from the database, to prevent the localization files from growing too large. 
