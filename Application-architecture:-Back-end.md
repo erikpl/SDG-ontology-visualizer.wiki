@@ -35,7 +35,7 @@ It also contains the `config.ts` file, which configures `dotenv`, sets the `PORT
     ├── auth
 ```
 
-/* IGNORING THIS ONE (for now at least) */
+/* IGNORING THIS ONE */
 
 
 ```
